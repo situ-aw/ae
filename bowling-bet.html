@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2c3e50">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="賭けボーリング">
+    <title>🎳 賭けボーリング</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .setting-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input[type="number"],
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus,
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .team-section {
+            margin-bottom: 20px;
+        }
+
+        .team-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .team-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .team-total {
+            font-size: 1.1em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .score-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .score-input-group input {
+            flex: 1;
+        }
+
+        .score-input-group button {
+            flex: 0 0 80px;
+        }
+
+        .score-list {
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .score-item button {
+            width: auto;
+            padding: 5px 15px;
+            background: #e74c3c;
+            font-size: 14px;
+        }
+
+        .result-section {
+            text-align: center;
+        }
+
+        .vs-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .team-result {
+            flex: 1;
+            text-align: center;
+        }
+
+        .team-result-name {
+            font-size: 1.2em;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .team-result-score {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .team-result-pins {
+            color: #888;
+            font-size: 1.1em;
+        }
+
+        .vs-text {
+            font-size: 2em;
+            font-weight: bold;
+            color: #ccc;
+            padding: 0 20px;
+        }
+
+        .winner {
+            color: #27ae60 !important;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #installPrompt {
+            background: #27ae60;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .team-result-score {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎳 賭けボーリング</h1>
+
+        <button id="installPrompt" class="hidden">ホーム画面に追加</button>
+
+        <div id="setupSection" class="card">
+            <h2>⚙️ 設定</h2>
+            
+            <div class="setting-group">
+                <label>1ピンあたりのポイント</label>
+                <input type="number" id="pointPerPin" value="100" min="1">
+            </div>
+
+            <div class="setting-group">
+                <label>チームA名</label>
+                <input type="text" id="teamAName" value="チームA">
+            </div>
+
+            <div class="setting-group">
+                <label>チームB名</label>
+                <input type="text" id="teamBName" value="チームB">
+            </div>
+
+            <button onclick="startGame()">ゲーム開始</button>
+        </div>
+
+        <div id="gameSection" class="hidden">
+            <div class="card">
+                <div class="team-section">
+                    <div class="team-header">
+                        <h3 class="team-name" id="teamATitle">チームA</h3>
+                        <span class="team-total">合計: <span id="teamATotal">0</span>ピン</span>
+                    </div>
+                    
+                    <div class="score-input-group">
+                        <input type="number" id="teamAInput" placeholder="倒したピン数" min="0" max="10">
+                        <button onclick="addScore('A')">追加</button>
+                    </div>
+
+                    <div class="score-list" id="teamAScores"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="team-section">
+                    <div class="team-header">
+                        <h3 class="team-name" id="teamBTitle">チームB</h3>
+                        <span class="team-total">合計: <span id="teamBTotal">0</span>ピン</span>
+                    </div>
+                    
+                    <div class="score-input-group">
+                        <input type="number" id="teamBInput" placeholder="倒したピン数" min="0" max="10">
+                        <button onclick="addScore('B')">追加</button>
+                    </div>
+
+                    <div class="score-list" id="teamBScores"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <button onclick="calculateResult()">結果を計算</button>
+            </div>
+        </div>
+
+        <div id="resultSection" class="hidden">
+            <div class="card result-section">
+                <h2>🏆 試合結果</h2>
+                
+                <div class="vs-container">
+                    <div class="team-result">
+                        <div class="team-result-name" id="resultTeamAName">チームA</div>
+                        <div class="team-result-score" id="resultTeamAPoints">0</div>
+                        <div class="team-result-pins" id="resultTeamAPins">0ピン</div>
+                    </div>
+
+                    <div class="vs-text">VS</div>
+
+                    <div class="team-result">
+                        <div class="team-result-name" id="resultTeamBName">チームB</div>
+                        <div class="team-result-score" id="resultTeamBPoints">0</div>
+                        <div class="team-result-pins" id="resultTeamBPins">0ピン</div>
+                    </div>
+                </div>
+
+                <button onclick="newGame()">新しいゲーム</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let gameData = {
+            pointPerPin: 100,
+            teamA: { name: 'チームA', scores: [], total: 0 },
+            teamB: { name: 'チームB', scores: [], total: 0 }
+        };
+
+        // PWAインストールプロンプト
+        let deferredPrompt;
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installPrompt').classList.remove('hidden');
+        });
+
+        document.getElementById('installPrompt').addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                document.getElementById('installPrompt').classList.add('hidden');
+            }
+        });
+
+        function startGame() {
+            gameData.pointPerPin = parseInt(document.getElementById('pointPerPin').value);
+            gameData.teamA.name = document.getElementById('teamAName').value || 'チームA';
+            gameData.teamB.name = document.getElementById('teamBName').value || 'チームB';
+            gameData.teamA.scores = [];
+            gameData.teamA.total = 0;
+            gameData.teamB.scores = [];
+            gameData.teamB.total = 0;
+
+            document.getElementById('teamATitle').textContent = gameData.teamA.name;
+            document.getElementById('teamBTitle').textContent = gameData.teamB.name;
+
+            document.getElementById('setupSection').classList.add('hidden');
+            document.getElementById('gameSection').classList.remove('hidden');
+            document.getElementById('resultSection').classList.add('hidden');
+        }
+
+        function addScore(team) {
+            const inputId = team === 'A' ? 'teamAInput' : 'teamBInput';
+            const input = document.getElementById(inputId);
+            const score = parseInt(input.value);
+
+            if (isNaN(score) || score < 0 || score > 10) {
+                alert('0から10の数字を入力してください');
+                return;
+            }
+
+            const teamData = team === 'A' ? gameData.teamA : gameData.teamB;
+            teamData.scores.push(score);
+            teamData.total += score;
+
+            updateScoreDisplay(team);
+            input.value = '';
+        }
+
+        function updateScoreDisplay(team) {
+            const teamData = team === 'A' ? gameData.teamA : gameData.teamB;
+            const scoresDiv = document.getElementById(team === 'A' ? 'teamAScores' : 'teamBScores');
+            const totalSpan = document.getElementById(team === 'A' ? 'teamATotal' : 'teamBTotal');
+
+            scoresDiv.innerHTML = '';
+            teamData.scores.forEach((score, index) => {
+                const scoreItem = document.createElement('div');
+                scoreItem.className = 'score-item';
+                scoreItem.innerHTML = `
+                    <span>投球 ${index + 1}: ${score}ピン</span>
+                    <button onclick="removeScore('${team}', ${index})">削除</button>
+                `;
+                scoresDiv.appendChild(scoreItem);
+            });
+
+            totalSpan.textContent = teamData.total;
+        }
+
+        function removeScore(team, index) {
+            const teamData = team === 'A' ? gameData.teamA : gameData.teamB;
+            teamData.total -= teamData.scores[index];
+            teamData.scores.splice(index, 1);
+            updateScoreDisplay(team);
+        }
+
+        function calculateResult() {
+            const teamAPoints = gameData.teamA.total * gameData.pointPerPin;
+            const teamBPoints = gameData.teamB.total * gameData.pointPerPin;
+
+            document.getElementById('resultTeamAName').textContent = gameData.teamA.name;
+            document.getElementById('resultTeamAPoints').textContent = teamAPoints.toLocaleString();
+            document.getElementById('resultTeamAPins').textContent = `${gameData.teamA.total}ピン`;
+
+            document.getElementById('resultTeamBName').textContent = gameData.teamB.name;
+            document.getElementById('resultTeamBPoints').textContent = teamBPoints.toLocaleString();
+            document.getElementById('resultTeamBPins').textContent = `${gameData.teamB.total}ピン`;
+
+            // 勝者をハイライト
+            const teamAScoreEl = document.getElementById('resultTeamAPoints');
+            const teamBScoreEl = document.getElementById('resultTeamBPoints');
+            teamAScoreEl.classList.remove('winner');
+            teamBScoreEl.classList.remove('winner');
+
+            if (teamAPoints > teamBPoints) {
+                teamAScoreEl.classList.add('winner');
+            } else if (teamBPoints > teamAPoints) {
+                teamBScoreEl.classList.add('winner');
+            }
+
+            document.getElementById('gameSection').classList.add('hidden');
+            document.getElementById('resultSection').classList.remove('hidden');
+        }
+
+        function newGame() {
+            document.getElementById('setupSection').classList.remove('hidden');
+            document.getElementById('gameSection').classList.add('hidden');
+            document.getElementById('resultSection').classList.add('hidden');
+        }
+
+        // Service Worker登録
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => {
+                console.log('Service Worker registration failed');
+            });
+        }
+    </script>
+</body>
+</html>
